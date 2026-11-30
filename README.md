@@ -171,9 +171,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Contact
 
-**Akrash** - [@Coding-with-Akrash](https://github.com/Coding-with-Akrash)
-
-Project Link: [https://github.com/Coding-with-Akrash/math-simplifier](https://github.com/Coding-with-Akrash/math-simplifier)
+**Akrash** - [akrashnoor2580@gmail.com]
 
 ---
 
