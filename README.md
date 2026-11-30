@@ -110,7 +110,36 @@ math-simplifier/
 
 ## Deployment
 
-### Frontend (Vercel/Netlify)
+### Single Container (Docker) — Recommended
+
+Deploy both frontend and backend in one container:
+
+```bash
+# Build the image
+docker build -t mathgenius .
+
+# Run locally
+docker run -p 8000:8000 mathgenius
+# Open http://localhost:8000
+```
+
+**Deploy to any cloud** (Railway, Render, Fly.io, AWS, GCP, Azure, DigitalOcean):
+1. Push this repo to GitHub
+2. Connect to your platform
+3. Set build to use `Dockerfile`
+4. Set port to `8000`
+5. Deploy — that's it!
+
+The container includes:
+- React frontend (built, served as static files)
+- FastAPI backend (Python 3.11)
+- Tesseract OCR (pre-installed)
+
+---
+
+### Separate Deployments (Alternative)
+
+#### Frontend (Vercel/Netlify)
 
 1. Connect your GitHub repo to Vercel
 2. **Framework Preset**: Vite
@@ -120,7 +149,7 @@ math-simplifier/
 6. **Environment Variables**:
    - `VITE_API_URL` = your backend URL (e.g., `https://your-backend.vercel.app`)
 
-### Backend (Railway / Render / Fly.io / Vercel Python)
+#### Backend (Railway / Render / Fly.io / Vercel Python)
 
 1. Deploy the `server/` folder
 2. Set environment variables:

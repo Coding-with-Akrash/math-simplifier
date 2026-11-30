@@ -5,7 +5,8 @@ from typing import Literal
 
 from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .ocr import ocr_image
@@ -16,7 +17,7 @@ log = logging.getLogger('mathgenius')
 app = FastAPI(title='MathGenius API', version='0.1.0')
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.getenv('CORS_ORIGINS', 'http://localhost:5173').split(',')],
+    allow_origins=[o.strip() for o in os.getenv('CORS_ORIGINS', '*').split(',')],
     allow_methods=['GET', 'POST'],
     allow_headers=['Content-Type'],
 )
@@ -87,3 +88,18 @@ def ocr(file: UploadFile = File(...)):
     if isinstance(text, JSONResponse):
         return text
     return {'ok': True, 'text': text}
+
+# Serve React frontend
+frontend_dir = os.path.join(os.path.dirname(__file__), '..', '..', 'client', 'dist')
+if os.path.isdir(frontend_dir):
+    app.mount('/assets', StaticFiles(directory=os.path.join(frontend_dir, 'assets')), name='assets')
+
+    @app.get('/{full_path:path}')
+    async def serve_spa(full_path: str):
+        # Serve index.html for all non-API routes (SPA fallback)
+        if full_path.startswith('api/'):
+            return JSONResponse({'ok': False, 'error': 'Not found'}, status_code=404)
+        index_path = os.path.join(frontend_dir, 'index.html')
+        if os.path.isfile(index_path):
+            return FileResponse(index_path)
+        return JSONResponse({'ok': False, 'error': 'Frontend not built'}, status_code=503)
